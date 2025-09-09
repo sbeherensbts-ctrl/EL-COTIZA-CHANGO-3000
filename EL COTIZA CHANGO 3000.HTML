@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL COTIZA CHANGO 3MIL DAYTONA ECHEVERRIA</title>
+
+  <meta name="theme-color" content="#ff0000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom, #000000, #ff0000);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px 0;
+      position: relative;
+    }
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      width: 95%;
+      max-width: 480px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+      text-align: center;
+      color: #d60000;
+    }
+    .tabs {
+      display: flex;
+      margin-top: 15px;
+      border-bottom: 2px solid #ddd;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: bold;
+      color: #555;
+      border-radius: 12px 12px 0 0;
+    }
+    .tab.active {
+      background: #d60000;
+      color: white;
+    }
+    .tab-content { display: none; margin-top: 15px; }
+    .tab-content.active { display: block; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+      color: white;
+      font-weight: bold;
+    }
+    .btn-calc { background: linear-gradient(90deg, #6a11cb, #2575fc); }
+    .btn-calc:hover { background: linear-gradient(90deg, #2575fc, #6a11cb); }
+    .btn-copy { background: linear-gradient(90deg, #fc4a1a, #f7b733); }
+    .btn-copy:hover { background: linear-gradient(90deg, #f7b733, #fc4a1a); }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f8ff;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #2d3436;
+    }
+    .result p { margin: 6px 0; }
+    .footer {
+      position: fixed;
+      bottom: 5px;
+      right: 10px;
+      font-size: 12px;
+      color: #fff;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>-----------EL COTIZA CHANGO 3MIL----------DAYTONA ECHEVERRIA</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab(0)">Principal</div>
+    <div class="tab" onclick="showTab(1)">Descuentos</div>
+  </div>
+
+  <!-- Solapa Principal -->
+  <div class="tab-content active">
+    <label>Precio de lista</label>
+    <input type="number" id="precioLista" placeholder="Ej: 100000">
+
+    <label>Descuento 2 (%)</label>
+    <input type="number" id="desc2" value="33">
+
+    <label>IVA</label>
+    <select id="iva">
+      <option value="con">Con IVA</option>
+      <option value="sin">Sin IVA (resta 21%)</option>
+    </select>
+
+    <button class="btn-calc" onclick="calcular()">Calcular</button>
+    <button class="btn-copy" onclick="copiarResultados()">Copiar resultados</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <!-- Solapa Descuentos -->
+  <div class="tab-content">
+    <label>Descuento 1 (%)</label>
+    <input type="number" id="desc1" value="33">
+
+    <label>Interés A/30/60 (%)</label>
+    <input type="number" id="int1" value="4.5">
+
+    <label>Interés A/30/60/90 (%)</label>
+    <input type="number" id="int2" value="6.75">
+
+    <label>Interés A/30/60/90/120 (%)</label>
+    <input type="number" id="int3" value="9">
+
+    <label>Interés A/30/60/90/120/150 (%)</label>
+    <input type="number" id="int4" value="11.25">
+
+    <label>Interés A/30/60/90/120/150/180 (%)</label>
+    <input type="number" id="int5" value="13.5">
+
+    <label>Interés A/30/60/90/120/150/180/210 (%)</label>
+    <input type="number" id="int6" value="15.75">
+  </div>
+</div>
+
+<div class="footer">Creado por Sergio Beherens</div>
+
+<script>
+let textoResultado = "";
+
+function showTab(index) {
+  document.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("active",i===index));
+  document.querySelectorAll(".tab-content").forEach((c,i)=>c.classList.toggle("active",i===index));
+}
+
+function calcular() {
+  let precioLista = parseFloat(document.getElementById('precioLista').value);
+  let desc1 = parseFloat(document.getElementById('desc1').value)/100;
+  let desc2 = parseFloat(document.getElementById('desc2').value)/100;
+
+  let int1 = parseFloat(document.getElementById('int1').value)/100;
+  let int2 = parseFloat(document.getElementById('int2').value)/100;
+  let int3 = parseFloat(document.getElementById('int3').value)/100;
+  let int4 = parseFloat(document.getElementById('int4').value)/100;
+  let int5 = parseFloat(document.getElementById('int5').value)/100;
+  let int6 = parseFloat(document.getElementById('int6').value)/100;
+
+  if(isNaN(precioLista)) { alert("Ingrese un precio válido"); return; }
+
+  let ivaSel = document.getElementById('iva').value;
+  const factorIVA = 1.21;
+
+  let contado = precioLista*(1-desc1);
+  contado = contado*(1-desc2);
+
+  let precios = [
+    {label: "Precio contado", value: contado},
+    {label: "A/30/60", value: contado*(1+int1)},
+    {label: "A/30/60/90", value: contado*(1+int2)},
+    {label: "A/30/60/90/120", value: contado*(1+int3)},
+    {label: "A/30/60/90/120/150", value: contado*(1+int4)},
+    {label: "A/30/60/90/120/150/180", value: contado*(1+int5)},
+    {label: "A/30/60/90/120/150/180/210", value: contado*(1+int6)}
+  ];
+
+  let r = "";
+  textoResultado = "";
+
+  precios.forEach(p => {
+    let valorFinal = (ivaSel === "sin") ? p.value / factorIVA : p.value;
+    valorFinal = Math.round(valorFinal);
+    r += `<p><b>${p.label}:</b> $${valorFinal}</p>`;
+    textoResultado += `${p.label}: $${valorFinal}\n`;
+  });
+
+  document.getElementById('result').innerHTML = r;
+}
+
+function copiarResultados() {
+  if(!textoResultado) { alert("No hay resultados"); return; }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(textoResultado.trim())
+      .then(()=>alert("Resultados copiados ✅"))
+      .catch(()=>alert("No se pudo copiar ❌"));
+  } else {
+    let textarea = document.createElement("textarea");
+    textarea.value = textoResultado.trim();
+    document.body.appendChild(textarea);
+    textarea.select();
+    try { document.execCommand("copy"); alert("Resultados copiados ✅"); }
+    catch { alert("No se pudo copiar ❌"); }
+    document.body.removeChild(textarea);
+  }
+}
+
+// Registrar Service Worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(() => {
+    console.log("Service Worker registrado ✅");
+  });
+}
+</script>
+</body>
+</html>
